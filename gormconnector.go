@@ -21,13 +21,14 @@ import (
 )
 
 type Provider struct {
-	UseGPA     bool
-	config     gpa.Config
-	gormConfig *gorm.Config
-	appConfig  config.Configuration
-	sqlDB      *sql.DB
-	connName   string
-	dialect    db.Dialect
+	gpaProvider gpa.Provider
+	UseGPA      bool
+	config      gpa.Config
+	gormConfig  *gorm.Config
+	appConfig   config.Configuration
+	sqlDB       *sql.DB
+	connName    string
+	dialect     db.Dialect
 }
 
 func (g *Provider) WithGPAConfig(config gpa.Config) *Provider {
@@ -59,7 +60,7 @@ func (g *Provider) Dialect() db.Dialect { return g.dialect }
 // Name reports which sql.connections key this connection was built from.
 func (g *Provider) Name() string { return g.connName }
 
-func (g *Provider) Provide(a app.App) error {
+func (g *Provider) Provide(a *app.ProviderContext) error {
 	g.appConfig = a.Config()
 	dbConfig, connName := sqlConfig()
 	if g.config.Host != "" {
@@ -69,22 +70,27 @@ func (g *Provider) Provide(a app.App) error {
 	if g.UseGPA {
 		provider, err := gpagorm.NewProvider(dbConfig)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		g.sqlDB = provider.DB().(*sql.DB)
+		if err := a.Register(provider); err != nil {
+			return err
+		}
 		gpa.RegisterDefault(provider)
-		a.AddService(provider)
+		g.gpaProvider = provider
 	} else {
 		gormDB, err := NewGormConnection(dbConfig)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		sqlDB, err := gormDB.DB()
 		if err != nil {
-			panic(err)
+			return err
 		}
 		g.sqlDB = sqlDB
-		a.AddService(gormDB)
+		if err := a.Register(gormDB); err != nil {
+			return err
+		}
 	}
 
 	g.connName = connName
@@ -94,13 +100,14 @@ func (g *Provider) Provide(a app.App) error {
 	// exclusive products — a *gpagorm.Provider or a *gorm.DB — so before the
 	// seam existed there was no type a framework package could ask for that
 	// was present in both modes.
-	db.Register(a, g)
-	return nil
+	_, err := db.Register(a, g)
+	return err
 }
 
 func (g *Provider) Shutdown(ctx context.Context) error {
-	if g.UseGPA {
-		gpa.Registry().RemoveAll()
+	if g.gpaProvider != nil {
+		gpa.Registry().Unregister("default", g.gpaProvider)
+		g.gpaProvider = nil
 	}
 	if g.sqlDB != nil {
 		return g.sqlDB.Close()

@@ -5,10 +5,10 @@ go 1.27
 require (
 	github.com/charmbracelet/huh v1.0.0
 	github.com/glebarez/sqlite v1.11.0
-	github.com/lemmego/api v0.14.0
-	github.com/lemmego/cli v0.11.1
+	github.com/lemmego/api v0.17.0
+	github.com/lemmego/cli v0.19.0
 	github.com/lemmego/fsys v0.2.1
-	github.com/lemmego/gpa v0.1.3
+	github.com/lemmego/gpa v0.2.0
 	github.com/lemmego/gpagorm v0.1.9
 	github.com/spf13/cobra v1.8.1
 	gorm.io/driver/mysql v1.6.0
@@ -49,7 +49,7 @@ require (
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
 	github.com/joho/godotenv v1.5.1 // indirect
-	github.com/lemmego/mcp v0.2.0 // indirect
+	github.com/lemmego/mcp v0.8.0 // indirect
 	github.com/lemmego/migration v0.6.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.2.0 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
