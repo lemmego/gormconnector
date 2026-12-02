@@ -7,9 +7,9 @@ require (
 	github.com/glebarez/sqlite v1.11.0
 	github.com/lemmego/api v0.17.0
 	github.com/lemmego/cli v0.19.0
-	github.com/lemmego/fsys v0.2.1
+	github.com/lemmego/fsys v0.2.2
 	github.com/lemmego/gpa v0.2.0
-	github.com/lemmego/gpagorm v0.1.9
+	github.com/lemmego/gpagorm v0.1.10
 	github.com/spf13/cobra v1.8.1
 	gorm.io/driver/mysql v1.6.0
 	gorm.io/driver/postgres v1.6.0
